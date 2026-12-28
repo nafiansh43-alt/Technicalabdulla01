@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0c17;color:#eee;max-width:480px;margin:auto;padding:16px}
+input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:4px 0 10px;border-radius:10px;border:1px solid #444;background:#171927;color:#fff;font:inherit}
+button{background:#efb11d;color:#111;font-weight:800;border:0}
+fieldset{border:1px solid #444;border-radius:12px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<h2>Page Admin</h2>
+<fieldset style="border-color:#efb11d"><legend>💰 Earning Amount</legend>
+<label>Ab tak kitna kamaya ₹<input id="earn" type="number" min="0" inputmode="numeric"></label>
+<p id="calc" style="font-weight:800;color:#ffd45c"></p></fieldset>
+<div id="form"></div>
+<div id="apps"></div>
+<button id="add">+ App add karo</button>
+<h3>GitHub par save</h3>
+<label>Repo (username/repo)<input id="repo" placeholder="username/links"></label>
+<label>Fine-grained token (sirf is repo ka, Contents: Read and write)<input id="token" type="password" autocomplete="off"></label>
+<button id="save">Save (live update)</button>
+<button id="dl">config.js download karo</button>
+<p id="msg"></p>
+<script src="config.js"></script>
+<script>
+const C=window.CONFIG,$=id=>document.getElementById(id);
+function field(box,obj,key,label,type){
+ const l=document.createElement('label'),i=document.createElement(['intro','tgNote','appsNote','footer'].includes(key)?'textarea':'input');
+ l.textContent=label;if(type)i.type=type;
+ if(type==='checkbox'){i.checked=obj[key];i.style.width='auto';i.onchange=()=>obj[key]=i.checked}
+ else{i.value=obj[key];i.oninput=()=>obj[key]=type==='number'?+i.value:i.value.trim()}
+ l.append(i);box.append(l,document.createElement('br'));
+ if(key==='logo'||key==='photo'){
+  const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=()=>{const file=f.files[0];if(!file)return;const m=new Image();m.onload=()=>{
+   const k=Math.min(1,256/Math.max(m.width,m.height)),c=document.createElement('canvas');
+   c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);
+   obj[key]=i.value=c.toDataURL('image/png');URL.revokeObjectURL(m.src);box.dispatchEvent(new Event('change',{bubbles:true}))};
+   m.src=URL.createObjectURL(file)};
+  box.append('Ya phone se photo chuno:',f)}}
+[['brand','Brand name'],['handle','Handle'],['photo','Profile photo'],['badge','Top badge'],['intro','Intro'],['tgSub','Telegram button ka text'],['tgNote','Telegram ke neeche line (**bold**, ==highlight==)'],['appsNote','Apps ke upar line'],['footer','Footer'],['goal','Goal ₹','number'],['telegram','Telegram link'],['secret','Secret App card','checkbox']].forEach(f=>field($('form'),C,...f));
+function calc(){
+ const r=n=>'₹'+Number(n||0).toLocaleString('en-IN'),left=Math.max(0,C.goal-C.earned),p=C.goal>0?Math.min(100,C.earned/C.goal*100):0;
+ $('calc').textContent='Baaki: '+r(left)+' · '+(+p.toFixed(1))+'% complete (goal '+r(C.goal)+')'}
+$('earn').value=C.earned;
+$('earn').oninput=()=>{C.earned=+$('earn').value;calc()};
+$('form').addEventListener('input',calc);calc();
+function draw(){
+ $('apps').replaceChildren();
+ C.apps.forEach((a,n)=>{
+  const s=document.createElement('fieldset'),g=document.createElement('legend'),d=document.createElement('button');
+  g.textContent='App #'+(n+1);s.append(g);
+  [['name','Name'],['logo','Logo URL'],['earning','Meri earning ₹ (khali = hide)','number'],['link','Referral link']].forEach(f=>field(s,a,...f));
+  d.textContent='Remove';d.onclick=()=>{C.apps.splice(n,1);draw()};
+  s.append(d);$('apps').append(s)})}
+draw();
+const sb=document.createElement('fieldset');sb.innerHTML='<legend>Secret App</legend>';
+[['name','Name'],['line','Text'],['logo','Logo URL'],['link','App link (khali = Telegram)']].forEach(f=>field(sb,C.secretApp,...f));
+$('apps').after(sb);
+$('add').onclick=()=>{C.apps.push({name:'New App',logo:'',earning:'',link:''});draw()};
+const text=()=>'window.CONFIG = '+JSON.stringify(C,null,2)+';\n';
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text()],{type:'text/javascript'}));a.download='config.js';a.click()};
+$('save').onclick=async()=>{
+ const repo=$('repo').value.trim(),token=$('token').value.trim();
+ if(!repo||!token){$('msg').textContent='Repo aur token dono bharo.';return}
+ $('msg').textContent='Saving...';
+ try{
+  const url=`https://api.github.com/repos/${repo}/contents/config.js`,headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+  const old=await fetch(url,{headers,cache:'no-store'});
+  if(!old.ok)throw new Error('config.js nahi mila ('+old.status+')');
+  const content=btoa(String.fromCharCode(...new TextEncoder().encode(text())));
+  const r=await fetch(url,{method:'PUT',headers,body:JSON.stringify({message:'Update page',content,sha:(await old.json()).sha})});
+  if(!r.ok)throw new Error('Save fail ('+r.status+')');
+  $('msg').textContent='Saved. 1-2 minute mein live ho jayega.';
+ }catch(e){$('msg').textContent=e.message}
+};
+</script>
+</body>
+</html>
