@@ -1,6 +1,6 @@
 window.CONFIG = {
   "brand": "Technical Abdulla",
-  "handle": "@technicalabdulla",
+  "handle": "@technicalabdulla01",
   "photo": "logo.jpg",
   "badge": "0 TO ₹1 LAKH CHALLENGE · LIVE",
   "intro": "Naye **free apps**, earning apps ki **asli jaankari** aur mera **0 to ₹1,00,000** ka challenge — sab ek hi page par.",
