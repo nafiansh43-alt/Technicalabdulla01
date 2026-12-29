@@ -8,7 +8,7 @@ window.CONFIG = {
   "tgNote": "Video mein app ka naam nahi mila? ==Setup aur saare links== Telegram channel par dekho.",
   "appsNote": "Ye meri pasand ke apps hain. Try karne se pehle **setup zaroor dekho**.",
   "footer": "Seedhi jaankari — ==koi jhootha vaada nahi==.",
-  "earned": 1841,
+  "earned": 2354,
   "goal": 100000,
   "telegram": "https://telegram.me/TechnicalAbdulla01",
   "apps": [
