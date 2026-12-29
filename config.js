@@ -8,14 +8,34 @@ window.CONFIG = {
   "tgNote": "Video mein app ka naam nahi mila? ==Setup aur saare links== Telegram channel par dekho.",
   "appsNote": "Ye meri pasand ke apps hain. Try karne se pehle **setup zaroor dekho**.",
   "footer": "Seedhi jaankari — ==koi jhootha vaada nahi==.",
-  "earned": 0,
+  "earned": 48854,
   "goal": 100000,
   "telegram": "https://t.me/TechnicalAbdulla01",
   "apps": [
-    { "name": "TimeBucks", "logo": "", "earning": "", "link": "" },
-    { "name": "Honeygain", "logo": "", "earning": "", "link": "" },
-    { "name": "Sweatcoin", "logo": "", "earning": "", "link": "" }
+    {
+      "name": "TimeBucks",
+      "logo": "",
+      "earning": "",
+      "link": ""
+    },
+    {
+      "name": "Honeygain",
+      "logo": "",
+      "earning": "",
+      "link": ""
+    },
+    {
+      "name": "Sweatcoin",
+      "logo": "",
+      "earning": "",
+      "link": ""
+    }
   ],
   "secret": true,
-  "secretApp": { "name": "Secret App", "line": "Video wala app — full setup sirf Telegram par", "logo": "", "link": "" }
+  "secretApp": {
+    "name": "Secret App",
+    "line": "Video wala app — full setup sirf Telegram par",
+    "logo": "",
+    "link": ""
+  }
 };
